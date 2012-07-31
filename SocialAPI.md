@@ -124,7 +124,8 @@ Ambient Notification Control
 
 Sent by the worker, to set the properties for the provider icon and user profile data used for the toolbar button.  If the users portrait and userName are absent, the button UI will indicate a logged out state.  When indicating logged out state, status icons set via `social.ambient-notification` will be removed.
 
-*Argument:*
+*Arguments:*
+
 **background** DEPRECATED, replaced by iconURL
 > String, optional.  If supplied, specifies the CSS value for the background
 of the area.  Typically this will just supply a background color.  UPDATE: the
@@ -155,7 +156,8 @@ avoid additional http requests.
 
 Sent by the worker, to update or create an ambient notification icon.  One is sent for each icon.  A user must be logged in to show status icons, and you must call `social.user-profile` prior to calling `social.ambient-notification` to set status icons.
 
-*Argument:*
+*Arguments:*
+
 **name**
 > String.  An identifier for the icon.  The first time a given name is seen,
 it effectively creates a new icon.  If the same name is used in subsequent
@@ -185,7 +187,7 @@ Active Notification Control
 ---------------------------
 ### `social.notification-create`
 
-Sent by the worker, to create and display a notification object. This requests that the browser notify the user of an immediately-relevant change in state. See https://developer.mozilla.org/en/DOM/navigator.mozNotification for more detail.  There is no 'response' sent back to the worker upon creation, however, if the user clicks on the notification a `social.notification-click` will be sent back with the ID of the notification.
+Sent by the worker, to create and display a notification object. This requests that the browser notify the user of an immediately-relevant change in state. See https://developer.mozilla.org/en/DOM/navigator.mozNotification for more detail.  There is no 'response' sent back to the worker.
 
 NOTE: We want to augment the mozNotification object defined in the docs with an additional "type" field. Details TBD.
 NOTE: No way of allowing duration and no way exposed to "cancel" a notification (assumption is they are very short-lived).  Is this OK?
@@ -209,10 +211,10 @@ NOTE: No way of allowing duration and no way exposed to "cancel" a notification 
 > String: A url to open in a new tab when the user clicks on the notification
 
 **action**
-> String: An action to perform when the user clicks on the notification.  Currently the only actions supported are "callback" and "openServiceWindow".  If action is defined, actionArgs should also be defined.
+> String: An action to perform when the user clicks on the notification.  Currently the only actions supported are ***callback*** and ***openServiceWindow***.  If action is defined, actionArgs should also be defined.  The default action, if a **url** is provided, is to open a new tab when the user clicks on the notification.
 
 **actionArgs**
-> Object: An object with arguments for actions (above).  "callback" will simply return the args to the worker.  "openServiceWindow" uses the following arguments:
+> Object: An object with arguments for actions (above).  ***callback*** will simply return the args to the worker (see social.notification-action below).  ***openServiceWindow*** uses the following arguments:
 
 * openServiceWindow
   * toURL: String: url to open in the service window
@@ -220,11 +222,20 @@ NOTE: No way of allowing duration and no way exposed to "cancel" a notification 
   * options: String: window options, same as you would use with window.open
 
 
-### `social.notification-click`
+### `social.notification-action`
+
+Sent to the worker as a response to a "callback" notification, after the user has clicked on the notification.
 
 *Arguments:*
+
 **id**
 > String: the ID of the notification that was clicked.
+
+**action**
+> String: The **action** sent in `social.notification-create`.
+
+**actionArgs**
+> Object: The **actionArgs** sent in `social.notification-create`.
 
 
 
