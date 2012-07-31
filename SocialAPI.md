@@ -187,35 +187,38 @@ Active Notification Control
 ---------------------------
 ### `social.notification-create`
 
-Sent by the worker, to create and display a notification object. This requests that the browser notify the user of an immediately-relevant change in state. See https://developer.mozilla.org/en/DOM/navigator.mozNotification for more detail.  There is no 'response' sent back to the worker.
+Sent by the worker, to create and display a notification object. This requests that the browser notify the user of an immediately-relevant change in state. See https://developer.mozilla.org/en/DOM/navigator.mozNotification for more detail.  There is no 'response' sent back to the worker.  The title of the notification will always be the name of the provider.
 
 NOTE: We want to augment the mozNotification object defined in the docs with an additional "type" field. Details TBD.
 NOTE: No way of allowing duration and no way exposed to "cancel" a notification (assumption is they are very short-lived).  Is this OK?
 
 *Arguments:*
 
+**id**
+> String: An ID for the notification.  This ID will not be displayed but will be passed back via a `social.notification-action` event if the user clicks on the notification.  The ID string should be
+consistent for each **type** of notification.  The ID may be used by some notification systems to
+provide user level filtering of notifications.  Suggested/example notifications include:
+
+* social.chat-request
+* social.friend-request
+* social.activity (e.g. someone posted to your activity stream)
+
 **icon**
 > String/null. The URL of an image to be placed in the notification.  While this can be any valid URL, implementors are strongly encouraged to use a data URL to minimize latency.
-
-**title**
-> String: The title or heading displayed in the notification.
 
 **body**
 > String: The body of the notification message.  This body will be rendered as a hyperlink and may be clicked.  HTML markup is not supported.
 
-**id**
-> String: An optional ID for the notification.  This ID will not be displayed but will be passed back via a `social.notification-click` event if the user clicks on the notification.  If null or an empty string, the body will not be rendered as a hyperlink and no notification will be sent on click.
-
-
-**url**
-> String: A url to open in a new tab when the user clicks on the notification
-
 **action**
-> String: An action to perform when the user clicks on the notification.  Currently the only actions supported are ***callback*** and ***openServiceWindow***.  If action is defined, actionArgs should also be defined.  The default action, if a **url** is provided, is to open a new tab when the user clicks on the notification.
+> String: An action to perform when the user clicks on the notification.  If no action is provided, the notification is not clickable.  Currently the only actions supported are ***link***, ***callback*** and ***openServiceWindow***.  If the action is defined, actionArgs should also be defined.
 
 **actionArgs**
-> Object: An object with arguments for actions (above).  ***callback*** will simply return the args to the worker (see social.notification-action below).  ***openServiceWindow*** uses the following arguments:
+> Object: An object with arguments for actions (above).  Supported actions and their actionArgs are:
 
+* link
+  * toURL: String: url to open in a new browser tab
+* callback
+  * all arguments are returned to the worker (see `social.notification-action`)
 * openServiceWindow
   * toURL: String: url to open in the service window
   * name: String: a name attached to the window e.g. "chat"
