@@ -302,16 +302,16 @@ returns a reference to the Service Worker.
 
 The content can then call postMessage on it as normal.  Messages posted this way may be private implementation messages or any of the standard `social.` messages described above.
 
-### `openServiceWindow( url, name, options, title, readyCallback)`
+### `openServiceWindow( url, name, options, callback)`
 NOTE The openServiceWindow call is likely to change.
 
-Creates a new window, initially displaying the `url` page.  This window will not have navigation controls or toolbars.  An attempt to create a "service window" with a domain that does not match the domain of the Service Provider is an error and will have no effect.
+Creates a new window, initially displaying the `url` page.  A reference to the window is returned as the first argument to `callback`.  Content in the window is not guaranteed to be loaded at the time of the callback.  This window will not have navigation controls or toolbars.  An attempt to create a "service window" with a domain that does not match the domain of the Service Provider is an error and will have no effect.
 
-"service windows" will contain a single content region, with no tabbed browser elements, and no navigation chrome. The browser will display domain and security badges as its implementors see fit. The browser may implement "pinning" to attach the content region to an existing chrome window; content should observe the size of its window and reflow as needed.
+"service windows" will contain a single content region, with no tabbed browser elements, and no navigation chrome. The browser will display domain and security badges as its implementers see fit. The browser may implement "pinning" to attach the content region to an existing chrome window; content should observe the size of its window and reflow as needed.
 
-Messages may be posted to and from the service window as normal. If the "name" argument passed to the function matches an existing window that is already open, a reference to that window is returned rather than opening a new one.
+Messages may be posted to and from the service window as normal. If the `name` argument passed to the function matches an existing window that is already open, a reference to that window is returned, via `callback`, rather than opening a new one.
 
-Calls to `openServiceWindow` are subject to normal anti-popup behavior: windows may only be opened in the event context of a user click. `window.onunload` is available as normal; implementors are encouraged to use it to notify the service that a window is closing.
+Calls to `openServiceWindow` are subject to normal anti-popup behavior: windows may only be opened in the event context of a user click. `window.onunload` is available as normal; implementers are encouraged to use it to notify the service that a window is closing.
 
 Widgets
 =======
