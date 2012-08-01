@@ -187,7 +187,7 @@ Active Notification Control
 ---------------------------
 ### `social.notification-create`
 
-Sent by the worker, to create and display a notification object. This requests that the browser notify the user of an immediately-relevant change in state. See https://developer.mozilla.org/en/DOM/navigator.mozNotification for more detail.  There is no 'response' sent back to the worker.  The title of the notification will always be the name of the provider.
+Sent by the worker, to create and display a notification object. This requests that the browser notify the user of an immediately-relevant change in state. See https://developer.mozilla.org/en/DOM/navigator.mozNotification for more detail.  When the user clicks on the notification, the `social.notification-action` message is sent to the worker.  The title of the notification will always be the name of the provider.
 
 NOTE: We want to augment the mozNotification object defined in the docs with an additional "type" field. Details TBD.
 NOTE: No way of allowing duration and no way exposed to "cancel" a notification (assumption is they are very short-lived).  Is this OK?
@@ -195,16 +195,17 @@ NOTE: No way of allowing duration and no way exposed to "cancel" a notification 
 *Arguments:*
 
 **id**
-> String: An ID for the notification.  This ID will not be displayed but will be passed back via a `social.notification-action` event if the user clicks on the notification.  The ID string should be
-consistent for each **type** of notification.  The ID may be used by some notification systems to
-provide user level filtering of notifications.  Suggested/example notifications include:
+> String: An ID for the notification.  This ID will not be displayed but will be passed back via a `social.notification-action` event if the user clicks on the notification.  
 
-* social.chat-request
-* social.friend-request
-* social.activity (e.g. someone posted to your activity stream)
+**type**
+> String: The Type string should be consistent for each **type** of notification.  This may be used by some notification systems to provide user level filtering of notifications.  A provider may choose any string for the type, but should keep the type strings consistent and descriptive for each type of action.  For example, chat notifications should always have the same type string.  Suggested/example notifications include:
+
+* social.providername.chat-request
+* social.providername.friend-request
+* social.providername.activity (e.g. someone posted to your activity stream)
 
 **icon**
-> String/null. The URL of an image to be placed in the notification.  While this can be any valid URL, implementors are strongly encouraged to use a data URL to minimize latency.
+> String/null. The URL of an image to be placed in the notification.  While this can be any valid URL, implementers are strongly encouraged to use a data URL to minimize latency.
 
 **body**
 > String: The body of the notification message.  This body will be rendered as a hyperlink and may be clicked.  HTML markup is not supported.
