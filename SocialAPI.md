@@ -302,7 +302,7 @@ returns a reference to the Service Worker.
 
 The content can then call postMessage on it as normal.  Messages posted this way may be private implementation messages or any of the standard `social.` messages described above.
 
-### `openServiceWindow( url, name, options, callback)`
+### `navigator.mozSocial.openServiceWindow( url, name, options, callback)`
 NOTE The openServiceWindow call is likely to change.
 
 Creates a new window, initially displaying the `url` page.  A reference to the window is returned as the first argument to `callback`.  Content in the window is not guaranteed to be loaded at the time of the callback.  This window will not have navigation controls or toolbars.  An attempt to create a "service window" with a domain that does not match the domain of the Service Provider is an error and will have no effect.
@@ -324,32 +324,26 @@ If a service defines a SidebarWidget, the browser will instantiate a content reg
 Sidebars can be in a *visible* or *hidden* state.
 
 * When visible, they will receive a vertical rectangle of screen space in which to render; this rectangle is stable across changes in tab focus and has an independent scrollbar from the scrollbar of tabbed browsing content.
-* When hidden, a sidebar is completely removed from the visual hierarchy. The user agent will continue to deliver messages to it, and the sidebar may pre-render its DOM for later display. (TODO: Is this right? Or should we "suspend" when we minimize? If we do, it becomes harder to dynamically display sidebar later; maybe this isn't a problem).
+* When hidden, a sidebar is completely removed from the visual hierarchy. The user agent will continue to deliver messages to it, and the sidebar may pre-render its DOM for later display.
 
 Sidebar windows will only be instantiated on browser windows that have a full tabbed-browsing interface; windows created with window.open that do not have these interface elements will not have a sidebar.
 
 When a tab that is rendered directly by the browser without a location bar is selected, the sidebar will automatically be placed into the *hidden* state.  When the user navigates away from that tab, the sidebar will be made *visible* again.  These tabs include the Add-ons management page, about:permissions, etc.
 
-The minimized/maximized/hidden state of the sidebar widget is a per-window setting. The most-recently-set state is remembered and used for new windows, and is persisted across browser restarts.
+The minimized/maximized/hidden state of the sidebar widget is will be consistent across all browser windows. The most-recently-set state is remembered and used for new windows, and is persisted across browser restarts.
 
 Messages Sent to Widget
 -----------------------
 
-XXX Not yet implemented: this section is TBD and may change
+XXX Bug 777177. Not yet implemented: this section is TBD and may change
 
-### `content-hidden`
+### `sidebarHide`
 
-Sent by the browser when the user hides the sidebar content.
+DOM Event sent by the browser when the user hides the sidebar content.
 
-### `content-minimized`
+### `sidebarShow`
 
-Sent by the browser when the user minimizes the sidebar content.
-
-TODO: does this fire when the user initiates the minimize or after animation? if the former, maybe provide a way to read out the expected height when minimized?
-
-### `content-maximized`
-
-Sent by the browser when the user maximizes the sidebar content.
+DOM Event sent by the browser when the user shows the sidebar content.
 
 Browser "Panel" Integration
 ---------------------------
@@ -393,7 +387,7 @@ ServiceWindows are expected to use `getWorker()` and `postMessage()` to register
 
 TODO: can the service see the "frontmost/hasfocus" property on these windows?
 
-`window.onunload` is available as normal; implementors are encouraged to use it to notify the service that they are going away. The Service Worker can also inspect the .closed property of postMessage origins to see if the window has been closed.
+`window.onunload` is available as normal; implementers are encouraged to use it to notify the service that they are going away. The Service Worker can also inspect the .closed property of postMessage origins to see if the window has been closed.
 
 Changes to `document.title` in the service window's content will change the title displayed on the window, in operating systems where that concept is applicable.
 
@@ -408,6 +402,8 @@ For a message with topic `topic` and arguments (arg1:val1, arg2:val2), construct
 
 Discovery and Service Manifest
 ==============================
+
+NOTE: Currently NOT IMPLEMENTED
 
 As a user browses web sites Firefox can discover new social providers and offer installation of those
 providers.  A social providers website would include a LINK tag in the header pointing to a manifest
@@ -475,9 +471,7 @@ Example interactions / expected implementation flow
 To Figure Out
 =============
 
-1. Should we not create a sidebar window if the user isn't signed in? Or should we create a sidebar that can present a "sign in" box?
-2. Do we need to blacklist some URLs for "recommend"? (i.e. anything with security-sensitive GET params)
-3. Can sidebar content cause itself to be hidden, minimized, maximized?
-4. Can serviceWindows cause themselves to be hidden, minimized, maximized, resized?
-5. Still need to figure out panels popping out of sidebar, especially in minimized mode; position, sizing, asynchrony.
-6. Punting on any questions of content-talking-to-service right now, or vice-versa. Two worlds for now. Preference is for markup.
+* Should we not create a sidebar window if the user isn't signed in? Or should we create a sidebar that can present a "sign in" box?
+* Do we need to blacklist some URLs for "recommend"? (i.e. anything with security-sensitive GET params)
+* Still need to figure out panels popping out of sidebar, especially in minimized mode; position, sizing, asynchrony.
+* Punting on any questions of content-talking-to-service right now, or vice-versa. Two worlds for now. Preference is for markup.
