@@ -269,8 +269,8 @@ The Worker constructs and posts a user-recommend-prompt-response in response to 
 **url**
 > String. Must be set to the URL that was included in the user-recommend-prompt that causes this response, if any. This allows the browser to catch race conditions (i.e. when the user has navigated away from content before the service responded).
 
-**img**
-> String. Will be set as the "src" property of an image contained in the user-facing click target for the "recommend" action. It can contain a web-addressible image or a data URL containing dynamically-generated image data. Implementors are strongly encouraged to use a data URL to minimize latency.
+**images**
+> String. Will be set as the "src" property of an image contained in the user-facing click target for the "recommend" action. It can contain a web-addressible image or a data URL containing dynamically-generated image data. Implementors are strongly encouraged to use a data URL to minimize latency. The image is expected to be a "CSS Sprite" laid out in horizontal order with the "recommend" icon being the first 16 pixels width-wise, and then being immediately followed by the "recommended" icon. This image should be 32px wide and 16px tall.
 
 **message**
 > String.  Will be used as the tooltip on the Recommend UI widget.
@@ -287,6 +287,15 @@ Indicates that the user has clicked the "user recommendation" interface element.
 > String, required. The URL that the user is viewing, including query string, but minus any hash text, of the root of the current browser viewing context.
 
 No response is necessary; however, the service may respond on the same port with a user-recommend-prompt-response if the click target should change its appearance.
+
+### `social.user-unrecommend`
+
+Indicates that the user would like to retract their previous recommendation. The message includes:
+
+*Arguments:*
+
+**url**
+> String, required. The URL that the user is viewing, including query string, but minus any hash text, of the root of the current browser viewing context.
 
 
 Service Content API Reference
@@ -417,43 +426,10 @@ A provider can become activated by dispatching a custom event of "ActivateSocial
 
 We recommend that providers require their users to click a link or button to activate the feature so the user is aware of the new functionality.
 
-```
-<link rel="manifest" type="text/json" href="manifest.json"></link>
-```
-
-The manifest file should be serviced with a content-type text/json.  The format of the JSON file is:
-
-```
-{
-  "services": {
-    "social": {
-      "name": "Provider Name",
-      "iconURL": "https://site.com/site.png",
-      "workerURL": "https://site.com/socialapi/worker.js",
-      "sidebarURL": "https://site.com/socialapi/sidebar.html",
+    function activate() {
+      var event = new CustomEvent("ActivateSocialFeature");
+      document.dispatchEvent(event);
     }
-  }
-}
-```
-All URLs in the manifest can be relative or absolute.  If relative, they will
-be resolved against the origin of the manifest location and if absolute they
-must all be in the same origin as the manifest.
-
-### `name`
-
-Service name used for display purposes.
-
-### `iconURL`
-
-An icon used for display purposes.
-
-### `workerURL`
-
-Location of the JavaScript file to be loaded in the background worker.
-
-### `sidebarURL`
-
-Location of the content to be loaded into the sidebar.
 
 Example interactions / expected implementation flow
 ===================================================
